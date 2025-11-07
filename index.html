@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>InstaGlobal 🌍</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+  body {
+    background: linear-gradient(135deg, #833ab4, #fd1d1d, #fcb045);
+    font-family: 'Poppins', sans-serif;
+    min-height: 100vh;
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #fff;
+  }
+  .container {
+    width: 90%;
+    max-width: 420px;
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 25px;
+    padding: 35px 25px;
+    text-align: center;
+    backdrop-filter: blur(15px);
+    box-shadow: 0 4px 40px rgba(0,0,0,0.25);
+  }
+  h1 {
+    margin-bottom: 20px;
+    font-weight: 700;
+    font-size: 26px;
+    letter-spacing: 1px;
+  }
+  input {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 10px;
+    outline: none;
+    margin-bottom: 15px;
+    font-size: 16px;
+  }
+  button {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 10px;
+    background: #0095f6;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  button:hover {
+    background: #0077cc;
+    transform: scale(1.05);
+  }
+  .takip-listesi {
+    margin-top: 25px;
+  }
+  .takip {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(255,255,255,0.1);
+    padding: 10px 15px;
+    border-radius: 10px;
+    margin-bottom: 10px;
+  }
+  .takip strong {
+    color: #ffeaa7;
+  }
+  .takip button {
+    width: auto;
+    padding: 8px 14px;
+    background: #0095f6;
+    border-radius: 20px;
+    transition: all 0.3s;
+  }
+  .takip button:hover {
+    background: #00b894;
+  }
+  .takip button.takip-edildi {
+    background: #00b894;
+  }
+  #uyari {
+    margin-top: 10px;
+    font-size: 14px;
+  }
+  #geriSayim {
+    font-size: 14px;
+    margin-top: 8px;
+    color: #ffd6a5;
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <h1>🌍 InstaGlobal</h1>
+    <input type="text" id="kullanici" placeholder="Instagram kullanıcı adını yaz..." />
+    <button onclick="takipEt()">Takip Et</button>
+    <div id="uyari"></div>
+    <div id="geriSayim"></div>
+    <div class="takip-listesi" id="takipler"></div>
+  </div>
+
+<script>
+let geriSayimTimer;
+
+async function takipEt() {
+  const kullanici = document.getElementById("kullanici").value.trim();
+  const uyari = document.getElementById("uyari");
+  const geriSayimDiv = document.getElementById("geriSayim");
+  uyari.innerHTML = "";
+  geriSayimDiv.innerHTML = "";
+
+  if (!kullanici) {
+    uyari.innerHTML = `<p style="color:#ffaaaa;">⚠️ Kullanıcı adı boş olamaz.</p>`;
+    return;
+  }
+
+  const res = await fetch("http://127.0.0.1:5000/takip-et", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ kullanici })
+  });
+
+  const data = await res.json();
+
+  if (!res.ok) {
+    if (data.kalan) startCountdown(data.kalan);
+    uyari.innerHTML = `<p style="color:#ffaaaa;">⚠️ ${data.hata}</p>`;
+  } else {
+    uyari.innerHTML = `<p style="color:#aaffaa;">✅ ${data.mesaj}</p>`;
+    document.getElementById("kullanici").value = "";
+    takipleriGetir();
+  }
+}
+
+async function takipleriGetir() {
+  const res = await fetch("http://127.0.0.1:5000/takipler");
+  const takipler = await res.json();
+  const container = document.getElementById("takipler");
+  container.innerHTML = "";
+
+  takipler.reverse().forEach(t => {
+    const el = document.createElement("div");
+    el.className = "takip";
+    el.innerHTML = `
+      <strong>@${t.kullanici}</strong>
+      <button onclick="takipButonuTiklandi(this, '${t.kullanici}')">Takip Et</button>
+    `;
+    container.appendChild(el);
+  });
+}
+
+function takipButonuTiklandi(btn, kullanici) {
+  window.open(`https://instagram.com/${kullanici}`, "_blank");
+  btn.innerText = "Bu Sayfaya Girildi!";
+  btn.classList.add("takip-edildi");
+  btn.disabled = true;
+}
+
+function startCountdown(seconds) {
+  const geriSayimDiv = document.getElementById("geriSayim");
+  clearInterval(geriSayimTimer);
+
+  function updateTimer() {
+    const m = Math.floor(seconds / 60);
+    const s = seconds % 60;
+    geriSayimDiv.textContent = `⏳ Yeni takip hakkı: ${m} dk ${s} sn`;
+    if (seconds <= 0) {
+      clearInterval(geriSayimTimer);
+      geriSayimDiv.textContent = "🎉 Yeni takip hakkı aktif!";
+    }
+    seconds--;
+  }
+
+  updateTimer();
+  geriSayimTimer = setInterval(updateTimer, 1000);
+}
+
+takipleriGetir();
+</script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+/* Instagram-like modern style */
+:root{
+  --bg: #fafafa;
+  --card: #fff;
+  --muted: #8e8e8e;
+  --accent-gradient: linear-gradient(135deg,#f58529 0%,#dd2a7b 50%,#8134af 100%);
+  --shadow: 0 6px 18px rgba(0,0,0,0.08);
+  --accent: #dd2a7b;
+}
+
+*{box-sizing:border-box}
+body{background:var(--bg);font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;margin:0;padding:30px;color:#111}
+.container{max-width:720px;margin:0 auto}
+header{text-align:center;margin-bottom:18px}
+h1{background:var(--accent-gradient);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:34px;margin:0}
+.sub{color:var(--muted);margin-top:6px}
+
+.composer{background:var(--card);padding:18px;border-radius:14px;box-shadow:var(--shadow);margin-bottom:20px}
+.composer input, .composer textarea{width:100%;padding:12px;border-radius:10px;border:1px solid #e6e6e6;margin-bottom:10px;font-size:14px}
+.composer textarea{min-height:80px;resize:vertical}
+.row{display:flex;gap:12px;align-items:center}
+button#gonderBtn{background:var(--accent-gradient);border:none;color:white;padding:10px 16px;border-radius:12px;font-weight:600;cursor:pointer;box-shadow:var(--shadow)}
+button#gonderBtn:disabled{opacity:0.6;cursor:not-allowed}
+
+.mesaj{color:#bb0000;font-size:14px}
+
+/* yorum listesi */
+.yorumlar{display:flex;flex-direction:column;gap:12px}
+.yorum-card{background:var(--card);padding:12px;border-radius:12px;display:flex;gap:12px;align-items:flex-start;box-shadow:var(--shadow)}
+.avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#f58529,#dd2a7b,#8134af);display:flex;align-items:center;justify-content:center;color:white;font-weight:700}
+.yorum-body{flex:1}
+.kullanici{font-weight:700}
+.yorum-text{margin-top:4px;white-space:pre-wrap}
+.tarih{font-size:12px;color:var(--muted);margin-top:8px}
+
+/* responsive */
+@media (max-width:520px){
+  .container{padding:12px}
+  h1{font-size:26px}
+}
